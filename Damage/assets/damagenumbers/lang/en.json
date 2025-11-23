@@ -1,0 +1,51 @@
+{
+  "client-side": "Client side settings (no restart needed)",
+
+  "enabled": "Enabled",
+  "enabled-comment": "Enables or disables floating damage numbers.",
+
+  "fontSizeNormal": "Normal hit font size",
+  "fontSizeNormal-comment": "Base font size used for non-critical hits.",
+
+  "fontSizeCrit": "Critical hit font size",
+  "fontSizeCrit-comment": "Base font size used for critical hits.",
+
+  "scale-explanation": "Scale settings are a multiplier, eg a scale of 2.0 means 2x the size",
+
+  "distanceMinScale": "Minimum distance scale",
+  "distanceMinScale-comment": "Smallest allowed scale for distant damage numbers.",
+
+  "damageScale": "Damage scale factor",
+  "damageScale-comment": "How much font size should scale with damage. Set to 0 to disable, increase to make the effect stronger.",
+
+  "maxScaleNorm": "Max pop scale (normal)",
+  "maxScaleNorm-comment": "Maximum pop size for normal hits.",
+
+  "maxScaleCrit": "Max pop scale (critical)",
+  "maxScaleCrit-comment": "Maximum pop size for critical hits.",
+
+  "durationMs": "Duration (ms)",
+  "durationMs-comment": "How long damage numbers remain visible.",
+
+  "floatSpeedUnitsPerSecond": "Text float speed",
+  "floatSpeedUnitsPerSecond-comment": "In units/meters per second. Set to 0 to disable upward motion.",
+
+  "popDurationMs": "Pop duration (ms)",
+  "popDurationMs-comment": "How long the initial pop animation lasts.",
+
+  "pop-explanation": "These settings affect the 'pop' animation that happens at the very beginning when the damage text appears.",
+
+  "colors": "Colors",
+
+  "normalColorHex": "Normal hit color",
+  "normalColorHex-comment": "Color of normal hit numbers.",
+
+  "critColorHex": "Critical hit color",
+  "critColorHex-comment": "Color of critical hit numbers.",
+
+  "strokeColorHex": "Stroke color",
+  "strokeColorHex-comment": "Color of the outline around damage text.",
+
+  "strokeEnabled": "Enable stroke",
+  "strokeEnabled-comment": "Enable or disable text stroke/outlines."
+}

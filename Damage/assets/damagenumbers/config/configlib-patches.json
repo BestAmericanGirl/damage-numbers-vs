@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "file": "DamageNumbers.json",
+  "settings": [
+    {
+      "type": "separator",
+      "title": "client-side",
+      "weight": 1.0
+    },
+
+    {
+      "code": "Enabled",
+      "ingui": "enabled",
+      "type": "boolean",
+      "comment": "enabled-comment",
+      "default": true,
+      "weight": 1.1
+    },
+
+    {
+      "code": "FontSizeNormal",
+      "ingui": "fontSizeNormal",
+      "type": "float",
+      "comment": "fontSizeNormal-comment",
+      "default": 18,
+      "weight": 1.2,
+      "range": { "min": 8, "max": 72, "step": 1 }
+    },
+
+    {
+      "code": "FontSizeCrit",
+      "ingui": "fontSizeCrit",
+      "type": "float",
+      "comment": "fontSizeCrit-comment",
+      "default": 22,
+      "weight": 1.3,
+      "range": { "min": 8, "max": 96, "step": 1 }
+    },
+    {
+      "code": "DurationInMs",
+      "ingui": "durationMs",
+      "type": "int",
+      "comment": "durationMs-comment",
+      "default": 1200,
+      "weight": 1.4,
+      "range": { "min": 100, "max": 10000, "step": 50 }
+    },
+    {
+      "code": "FloatSpeedUnitsPerSecond",
+      "ingui": "floatSpeedUnitsPerSecond",
+      "type": "float",
+      "comment": "floatSpeedUnitsPerSecond-comment",
+      "default": 0.6,
+      "weight": 1.41,
+      "range": { "min": 0, "max": 2, "step": 0.1 }
+    },
+    {
+        "type": "separator",
+        "text": "scale-explanation",
+        "weight": 1.5
+    },
+    {
+      "code": "MinDistanceScale",
+      "ingui": "distanceMinScale",
+      "type": "float",
+      "comment": "distanceMinScale-comment",
+      "default": 0.3,
+      "weight": 1.6,
+      "range": { "min": 0.1, "max": 1.0, "step": 0.1 }
+    },
+    {
+      "code": "DamageScale",
+      "ingui": "damageScale",
+      "type": "float",
+      "comment": "damageScale-comment",
+      "default": 0.5,
+      "weight": 1.61,
+      "range": { "min": 0.0, "max": 10.0, "step": 0.1 }
+    },
+    {
+        "type": "separator",
+        "text": "pop-explanation",
+        "weight": 1.65
+    },
+    {
+      "code": "MaxPopScaleNorm",
+      "ingui": "maxScaleNorm",
+      "type": "float",
+      "comment": "maxScaleNorm-comment",
+      "default": 4.0,
+      "weight": 1.7,
+      "range": { "min": 1.0, "max": 20.0, "step": 0.5 }
+    },
+
+    {
+      "code": "MaxPopScaleCrit",
+      "ingui": "maxScaleCrit",
+      "type": "float",
+      "comment": "maxScaleCrit-comment",
+      "default": 4.0,
+      "weight": 1.8,
+      "range": { "min": 1.0, "max": 30.0, "step": 0.5 }
+    },
+    {
+      "code": "PopDurationInMs",
+      "ingui": "popDurationMs",
+      "type": "int",
+      "comment": "popDurationMs-comment",
+      "default": 250,
+      "weight": 1.9,
+      "range": { "min": 10, "max": 2000, "step": 10 }
+    },
+    {
+      "type": "separator",
+      "title": "colors",
+      "weight": 12.0
+    },
+
+    {
+      "code": "NormalColorHex",
+      "ingui": "normalColorHex",
+      "type": "color",
+      "comment": "normalColorHex-comment",
+      "default": "#F28F00",
+      "weight": 12.1
+    },
+
+    {
+      "code": "CritColorHex",
+      "ingui": "critColorHex",
+      "type": "color",
+      "comment": "critColorHex-comment",
+      "default": "#FF3333",
+      "weight": 12.2
+    },
+
+    {
+      "code": "StrokeColorHex",
+      "ingui": "strokeColorHex",
+      "type": "color",
+      "comment": "strokeColorHex-comment",
+      "default": "#000000",
+      "weight": 12.3
+    },
+
+    {
+      "code": "StrokeEnabled",
+      "ingui": "strokeEnabled",
+      "type": "boolean",
+      "comment": "strokeEnabled-comment",
+      "default": true,
+      "weight": 12.4
+    }
+  ]
+}
