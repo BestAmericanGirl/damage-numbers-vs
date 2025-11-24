@@ -1,36 +1,44 @@
-﻿using OpenTK.Mathematics;
-using CombatOverhaul.Colliders;
+﻿using CombatOverhaul.Colliders;
 using CombatOverhaul.DamageSystems;
-using DamageNumbers;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.GameContent;
 
 namespace DamageNumbers
 {
-	public class DamageTextListener : EntityBehavior
+	public class DamageTextListener
 	{
-		DamageTextRenderer? renderer;
-
-		public DamageTextListener(Entity entity) : base(entity)
+		public static void AttachCOListener(Entity entity)
 		{
-		}
-
-		public override void AfterInitialized(bool onFirstSpawn)
-		{
-			if (entity.World.Side != EnumAppSide.Client)
+			if (entity.World.Side == EnumAppSide.Client)
 			{
-				var sdmgModel = entity.GetBehavior<EntityDamageModelBehavior>();
-				if (sdmgModel != null)
-				{
-					sdmgModel.OnReceiveDamage += OnServerEntityDamage;
-				}
 				return;
+			}
+            var sdmgModel = entity.GetBehavior<EntityDamageModelBehavior>();
+
+			if (sdmgModel != null)
+			{
+				sdmgModel.OnReceiveDamage += (ref float damage, DamageSource damageSource, ColliderTypes damageZone, string? collider) => {
+					OnServerEntityDamage(entity, ref damage, damageSource, damageZone, collider);
+                };
+
+				return;
+			}
+
+			// Vanilla fallback for entities without a combat overhaul damage model
+			var healthModel = entity.GetBehavior<EntityBehaviorHealth>();
+
+			if (healthModel != null)
+			{
+				healthModel.onDamaged += (float damage, DamageSource damageSource) => {
+					return OnServerEntityDamageVanilla(entity, damage, damageSource);
+				};
 			}
 		}
 
-		private void OnServerEntityDamage(ref float damage, DamageSource damageSource, ColliderTypes damageZone, string? collider)
+		private static void OnServerEntityDamage(Entity entity, ref float damage, DamageSource damageSource, ColliderTypes damageZone, string? collider)
 		{
 			Vec3d spawnPos;
 
@@ -65,9 +73,12 @@ namespace DamageNumbers
 					channel.SendPacket(packet, (IServerPlayer)player);
 				}
 			}
-			// channel.BroadcastPacket(packet);
 		}
 
-		public override string PropertyName() => "DamageTextListener";
+		private static float OnServerEntityDamageVanilla(Entity entity, float damage, DamageSource damageSource)
+		{
+			OnServerEntityDamage(entity, ref damage, damageSource, ColliderTypes.Torso, "");
+			return damage;
+		}
 	}
 }

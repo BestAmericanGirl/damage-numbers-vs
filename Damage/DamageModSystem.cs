@@ -2,6 +2,7 @@
 using ConfigLib;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Server;
 
 namespace DamageNumbers
 {
@@ -14,10 +15,6 @@ namespace DamageNumbers
 
 		public override void Start(ICoreAPI api)
 		{
-			api.RegisterEntityBehaviorClass(
-			   "damagetextlistener",          // unique behavior name
-			   typeof(DamageTextListener)
-			);
 			channel = api.Network.RegisterChannel("DamageText");
 			channel.RegisterMessageType<DamagePacket>();
 
@@ -43,6 +40,12 @@ namespace DamageNumbers
 			api.Network.GetChannel("DamageText").SetMessageHandler<DamagePacket>(OnDamagePacket);
 
 			Mod.Logger.Notification("DamageNumbers: Client loaded.");
+		}
+
+        public override void StartServerSide(ICoreServerAPI api)
+        {
+			api.Event.OnEntitySpawn += DamageTextListener.AttachCOListener;
+			api.Event.OnEntityLoaded += DamageTextListener.AttachCOListener;
 		}
 
 		private void OnDamagePacket(DamagePacket packet)
