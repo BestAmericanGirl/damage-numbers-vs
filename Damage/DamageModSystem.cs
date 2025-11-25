@@ -55,7 +55,7 @@ namespace DamageNumbers
 				return;
 			}
 
-			DamageRenderer?.SpawnDamageText(packet.HitPos, packet.Damage, packet.DamageZone, packet.Collider);
+			DamageRenderer?.SpawnDamageText(packet);
 		}
 		private void SubscribeToConfigChange(ICoreAPI api)
 		{

@@ -1,6 +1,7 @@
 ﻿using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Common;
 
 
 namespace DamageNumbers
@@ -17,5 +18,6 @@ namespace DamageNumbers
 		public CairoFont Font;
 		public bool IsCrit = false;
 		public float Damage = 0;
+		public EnumDamageType DamageType;
 	}
 }

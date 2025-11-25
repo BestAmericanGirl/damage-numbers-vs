@@ -15,8 +15,10 @@
 		public string NormalColorHex = "#F28F00";
 		public string CritColorHex = "#FF3333";
 		public string StrokeColorHex = "#000000";
+		public string HealColorHex = "#33FFAA";
 		public bool StrokeEnabled = true;
 		public float DamageScale = 0.5f;
 		public float FloatSpeedUnitsPerSecond = 0.6f;
+		public bool IconsEnabled = true;
 	}
 }

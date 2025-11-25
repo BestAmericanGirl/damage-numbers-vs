@@ -43,9 +43,15 @@
   "critColorHex": "Critical hit color",
   "critColorHex-comment": "Color of critical hit numbers.",
 
+  "healColorHex": "Heal hit color",
+  "healColorHex-comment": "Color of heal hit numbers.",
+
   "strokeColorHex": "Stroke color",
   "strokeColorHex-comment": "Color of the outline around damage text.",
 
   "strokeEnabled": "Enable stroke",
-  "strokeEnabled-comment": "Enable or disable text stroke/outlines."
+  "strokeEnabled-comment": "Enable or disable text stroke/outlines.",
+
+  "iconsEnabled": "Enable damage type icons",
+  "iconsEnabled-comment": "An icon indicating damage type to the left of the damage text."
 }

@@ -2,19 +2,23 @@
 using System.Collections.Generic;
 using CombatOverhaul.Colliders;
 using Vintagestory.API.Client;
+using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
-using static System.Net.Mime.MediaTypeNames;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DamageNumbers
 {
 	public class DamageTextRenderer : IRenderer
 	{
+		private const int iconSize = 256;
 		ICoreClientAPI capi;
 		List<DamageText> texts = new();
 
 		CairoFont normalFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.NormalColorHex));
 		CairoFont critFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.CritColorHex));
+		CairoFont healFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.HealColorHex));
+
+		Dictionary<EnumDamageType, LoadedTexture?> damageTypeToTexture = [];
+		LoadedTexture? critIcon;
 
 		public DamageTextRenderer(ICoreClientAPI api)
 		{
@@ -23,15 +27,22 @@ namespace DamageNumbers
 			{
 				UpdateFonts();
 			};
+
+			LoadIconTextures();
 		}
 
 		public double RenderOrder => 0.4;
 		public int RenderRange => 999999;
 
-		public void SpawnDamageText(Vec3d spawnPos, float damage, ColliderTypes damageZone, string collider)
+		public void SpawnDamageText(DamagePacket packet)
 		{
+			Vec3d spawnPos = packet.HitPos;
+			float damage = packet.Damage;
+			ColliderTypes damageZone = packet.DamageZone;
+			EnumDamageType damageType = packet.DamageType;
+
 			bool isCrit = damageZone == ColliderTypes.Critical || damageZone ==  ColliderTypes.Head;
-			CairoFont font = isCrit ? critFont : normalFont;
+			CairoFont font = getFont(isCrit, damageType);
 			string text = ((float)Math.Round(damage, 2)).ToString() + (isCrit ? "!" : "");
 			LoadedTexture textTexture = capi.Gui.TextTexture.GenTextTexture(text, font);
 
@@ -49,6 +60,7 @@ namespace DamageNumbers
 				Font = font,
 				IsCrit = isCrit,
 				Damage = damage,
+				DamageType = damageType,
 			});
 		}
 
@@ -151,10 +163,59 @@ namespace DamageNumbers
 		{
 		}
 
+		private CairoFont getFont(bool isCrit, EnumDamageType damageType)
+		{
+			if (isCrit)
+			{
+				return critFont;
+			}
+
+			if (damageType == EnumDamageType.Heal)
+			{
+				return healFont;
+			}
+
+			return normalFont;
+		}
+
+		private void LoadIconTextures()
+		{
+			damageTypeToTexture[EnumDamageType.Gravity] = LoadSvg("rock", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Fire] = LoadSvg("fire", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.BluntAttack] = LoadSvg("hammer", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.SlashingAttack] = LoadSvg("swords", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.PiercingAttack] = LoadSvg("dagger", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Suffocation] = LoadSvg("lungs", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Heal] = LoadSvg("whiteheart", DamageTextConfig.Instance.HealColorHex);
+			damageTypeToTexture[EnumDamageType.Poison] = LoadSvg("skull", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Hunger] = LoadSvg("salad", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Crushing] = LoadSvg("rock", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Frost] = LoadSvg("snowflake", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Electricity] = LoadSvg("lightning", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Heat] = LoadSvg("hotsprings", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Injury] = LoadSvg("heartbreak", DamageTextConfig.Instance.NormalColorHex);
+			damageTypeToTexture[EnumDamageType.Acid] = LoadSvg("acid", DamageTextConfig.Instance.NormalColorHex);
+
+			critIcon = LoadSvg("collision", DamageTextConfig.Instance.CritColorHex);
+		}
+
+		private LoadedTexture? LoadSvg(string iconName, string colorHex)
+		{
+			AssetLocation textureLocation = new AssetLocation("damagenumbers", $"textures/{iconName}.svg");
+			LoadedTexture texture = capi.Gui.LoadSvg(textureLocation, iconSize, iconSize, iconSize, iconSize, ColorUtil.FromRGBADoubles(HexToColor(colorHex)));
+            if (texture == null)
+            {
+				DamageModSystem.Instance.Mod.Logger.Warning($"{textureLocation.ToString()} not found!");
+            }
+
+			return texture;
+        }
+
 		private void UpdateFonts()
 		{
 			normalFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.NormalColorHex));
 			critFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.CritColorHex));
+			healFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.HealColorHex));
 		}
 
 		private void DrawText(DamageText data, float x, float y, float size)
@@ -168,6 +229,11 @@ namespace DamageNumbers
 
 			float a = data.Opacity;
 			float shadowA = a * 0.5f;
+
+			if (DamageTextConfig.Instance.IconsEnabled)
+			{
+				RenderIcon(data, tx, ty, a);
+			}
 
 			// Shadow
 			capi.Render.Render2DTexturePremultipliedAlpha(
@@ -184,6 +250,39 @@ namespace DamageNumbers
 				tx, ty,
 				data.Tex.Width, data.Tex.Height,
 				51,
+				new Vec4f(a, a, a, a)
+			);
+		}
+
+		private void RenderIcon(DamageText data, float tx, float ty, float a)
+		{
+			LoadedTexture? iconTexture;
+			iconTexture = damageTypeToTexture.GetValueOrDefault(data.DamageType);
+
+			if (data.IsCrit)
+			{
+				iconTexture = critIcon;
+			}
+
+			if (iconTexture == null)
+			{
+				return;
+			}
+
+			// Decide icon size relative to text height
+			int iconSize = (int)(data.Tex.Height * 0.5f); // half the text height, tweak if needed
+
+			// Center the icon vertically on the text
+			float iconX = tx - iconSize - 2; // small gap to the left of text
+			float iconY = ty + (data.Tex.Height / 2f) - (iconSize / 1.6f);
+
+			capi.Render.Render2DTexture(
+				iconTexture.TextureId,
+				iconX,
+				iconY,
+				iconSize,
+				iconSize,
+				48,
 				new Vec4f(a, a, a, a)
 			);
 		}

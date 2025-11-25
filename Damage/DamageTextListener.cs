@@ -48,16 +48,28 @@ namespace DamageNumbers
 			}
 			else
 			{
-				spawnPos = entity.Pos.XYZ + new Vec3d(0, entity.CollisionBox.Y2 / 2, 0);
+				spawnPos = entity.Pos.XYZ + new Vec3d(0, entity.CollisionBox.Y2 * 3 / 4, 0);
 			}
-				
-			var packet = new DamagePacket
+
+			EnumDamageType damageType = EnumDamageType.SlashingAttack;
+
+			if (damageSource is ITypedDamage typedDamageSource)
 			{
-				HitPos = spawnPos,
-				Damage = damage,
-				DamageZone = damageZone,
-				Collider = collider ?? "",
-			};
+				damageType = typedDamageSource.DamageTypeData.DamageType;
+			}
+            else
+			{
+				damageType = damageSource.Type;
+			}
+
+				var packet = new DamagePacket
+				{
+					HitPos = spawnPos,
+					Damage = damage,
+					DamageZone = damageZone,
+					Collider = collider ?? "",
+					DamageType = damageType,
+				};
 
 			IServerNetworkChannel channel = (IServerNetworkChannel)entity.World.Api.Network.GetChannel("DamageText");
 

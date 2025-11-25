@@ -147,13 +147,23 @@
     },
 
     {
+      "code": "HealColorHex",
+      "ingui": "healColorHex",
+      "type": "color",
+      "comment": "healColorHex-comment",
+      "default": "#33FFAA",
+      "clientSide": true,
+      "weight": 12.3
+    },
+
+    {
       "code": "StrokeColorHex",
       "ingui": "strokeColorHex",
       "type": "color",
       "comment": "strokeColorHex-comment",
       "default": "#000000",
       "clientSide": true,
-      "weight": 12.3
+      "weight": 12.4
     },
 
     {
@@ -163,7 +173,17 @@
       "comment": "strokeEnabled-comment",
       "default": true,
       "clientSide": true,
-      "weight": 12.4
+      "weight": 12.5
+    },
+
+    {
+      "code": "IconsEnabled",
+      "ingui": "iconsEnabled",
+      "type": "boolean",
+      "comment": "iconsEnabled-comment",
+      "default": true,
+      "clientSide": true,
+      "weight": 12.6
     }
   ]
 }
