@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using CombatOverhaul.Colliders;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
@@ -13,11 +14,10 @@ namespace DamageNumbers
 		ICoreClientAPI capi;
 		List<DamageText> texts = new();
 
-		CairoFont normalFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.NormalColorHex));
 		CairoFont critFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.CritColorHex));
-		CairoFont healFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.HealColorHex));
 
-		Dictionary<EnumDamageType, LoadedTexture?> damageTypeToTexture = [];
+        private readonly Dictionary<EnumDamageType, LoadedTexture?> damageTypeToTexture = [];
+		private Dictionary<EnumDamageType, double[]> damageTypeToRGBADoubles = [];
 		LoadedTexture? critIcon;
 
 		public DamageTextRenderer(ICoreClientAPI api)
@@ -25,9 +25,10 @@ namespace DamageNumbers
 			capi = api;
 			DamageModSystem.SettingsChanged += () =>
 			{
-				UpdateFonts();
+				UpdateColors();
 			};
 
+			UpdateColors();
 			LoadIconTextures();
 		}
 
@@ -170,39 +171,48 @@ namespace DamageNumbers
 				return critFont;
 			}
 
-			if (damageType == EnumDamageType.Heal)
-			{
-				return healFont;
-			}
-
-			return normalFont;
+			return CairoFont.WhiteSmallText().WithColor(damageTypeToRGBADoubles.GetValueOrDefault(damageType, HexToColor(DamageTextConfig.Instance.NormalColorHex)));
 		}
 
 		private void LoadIconTextures()
 		{
-			damageTypeToTexture[EnumDamageType.Gravity] = LoadSvg("rock", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Fire] = LoadSvg("fire", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.BluntAttack] = LoadSvg("hammer", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.SlashingAttack] = LoadSvg("swords", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.PiercingAttack] = LoadSvg("dagger", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Suffocation] = LoadSvg("lungs", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Heal] = LoadSvg("whiteheart", DamageTextConfig.Instance.HealColorHex);
-			damageTypeToTexture[EnumDamageType.Poison] = LoadSvg("skull", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Hunger] = LoadSvg("salad", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Crushing] = LoadSvg("rock", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Frost] = LoadSvg("snowflake", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Electricity] = LoadSvg("lightning", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Heat] = LoadSvg("hotsprings", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Injury] = LoadSvg("heartbreak", DamageTextConfig.Instance.NormalColorHex);
-			damageTypeToTexture[EnumDamageType.Acid] = LoadSvg("acid", DamageTextConfig.Instance.NormalColorHex);
+			LoadIconTexture(EnumDamageType.Gravity, "rock");
+			LoadIconTexture(EnumDamageType.Fire, "fire");
+			LoadIconTexture(EnumDamageType.BluntAttack, "hammer");
+			LoadIconTexture(EnumDamageType.SlashingAttack, "swords");
+			LoadIconTexture(EnumDamageType.PiercingAttack, "dagger");
+			LoadIconTexture(EnumDamageType.Suffocation, "lungs");
+			LoadIconTexture(EnumDamageType.Heal, "whiteheart");
+			LoadIconTexture(EnumDamageType.Poison, "skull");
+			LoadIconTexture(EnumDamageType.Hunger, "salad");
+			LoadIconTexture(EnumDamageType.Crushing, "rock");
+			LoadIconTexture(EnumDamageType.Frost, "snowflake");
+			LoadIconTexture(EnumDamageType.Electricity, "lightning");
+			LoadIconTexture(EnumDamageType.Heat, "hotsprings");
+			LoadIconTexture(EnumDamageType.Injury, "heartbreak");
+			LoadIconTexture(EnumDamageType.Acid, "acid");
 
-			critIcon = LoadSvg("collision", DamageTextConfig.Instance.CritColorHex);
+			if (critIcon != null)
+			{
+				critIcon.Dispose();
+			}
+
+			critIcon = LoadSvg("collision", HexToColor(DamageTextConfig.Instance.CritColorHex));
 		}
 
-		private LoadedTexture? LoadSvg(string iconName, string colorHex)
+		private void LoadIconTexture(EnumDamageType damageType, string iconName)
+		{
+			if (damageTypeToTexture.ContainsKey(damageType))
+			{
+				damageTypeToTexture[damageType]?.Dispose();
+			}
+			damageTypeToTexture[damageType] = LoadSvg(iconName, damageTypeToRGBADoubles[damageType]);
+		}
+
+		private LoadedTexture? LoadSvg(string iconName, double[] rgbaDoubles)
 		{
 			AssetLocation textureLocation = new AssetLocation("damagenumbers", $"textures/{iconName}.svg");
-			LoadedTexture texture = capi.Gui.LoadSvg(textureLocation, iconSize, iconSize, iconSize, iconSize, ColorUtil.FromRGBADoubles(HexToColor(colorHex)));
+			LoadedTexture texture = capi.Gui.LoadSvg(textureLocation, iconSize, iconSize, iconSize, iconSize, ColorUtil.FromRGBADoubles(rgbaDoubles));
             if (texture == null)
             {
 				DamageModSystem.Instance.Mod.Logger.Warning($"{textureLocation.ToString()} not found!");
@@ -211,11 +221,13 @@ namespace DamageNumbers
 			return texture;
         }
 
-		private void UpdateFonts()
+		private void UpdateColors()
 		{
-			normalFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.NormalColorHex));
+			damageTypeToRGBADoubles = Enum.GetValues<EnumDamageType>()
+				.ToDictionary(dt => dt, dt => HexToColor(DamageTextConfig.Instance.NormalColorHex));
+			damageTypeToRGBADoubles[EnumDamageType.Heal] = HexToColor(DamageTextConfig.Instance.HealColorHex);
+
 			critFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.CritColorHex));
-			healFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.HealColorHex));
 		}
 
 		private void DrawText(DamageText data, float x, float y, float size)
