@@ -197,7 +197,7 @@ namespace DamageNumbers
 				critIcon.Dispose();
 			}
 
-			critIcon = LoadSvg("collision", HexToColor(DamageTextConfig.Instance.CritColorHex));
+			critIcon = LoadSvg("collision", ColorUtil.WhiteArgbDouble);
 		}
 
 		private void LoadIconTexture(EnumDamageType damageType, string iconName)
@@ -212,7 +212,9 @@ namespace DamageNumbers
 		private LoadedTexture? LoadSvg(string iconName, double[] rgbaDoubles)
 		{
 			AssetLocation textureLocation = new AssetLocation("damagenumbers", $"textures/{iconName}.svg");
-			LoadedTexture texture = capi.Gui.LoadSvg(textureLocation, iconSize, iconSize, iconSize, iconSize, ColorUtil.FromRGBADoubles(rgbaDoubles));
+			int color = ColorUtil.FromRGBADoubles(rgbaDoubles);
+			color = ColorUtil.WhiteArgb;
+			LoadedTexture texture = capi.Gui.LoadSvg(textureLocation, iconSize, iconSize, iconSize, iconSize, ColorUtil.WhiteArgb);
             if (texture == null)
             {
 				DamageModSystem.Instance.Mod.Logger.Warning($"{textureLocation.ToString()} not found!");
@@ -226,6 +228,19 @@ namespace DamageNumbers
 			damageTypeToRGBADoubles = Enum.GetValues<EnumDamageType>()
 				.ToDictionary(dt => dt, dt => HexToColor(DamageTextConfig.Instance.NormalColorHex));
 			damageTypeToRGBADoubles[EnumDamageType.Heal] = HexToColor(DamageTextConfig.Instance.HealColorHex);
+
+			damageTypeToRGBADoubles[EnumDamageType.Gravity] = HexToColor(DamageTextConfig.Instance.EnvColorHex);
+			damageTypeToRGBADoubles[EnumDamageType.Crushing] = HexToColor(DamageTextConfig.Instance.EnvColorHex);
+			damageTypeToRGBADoubles[EnumDamageType.Suffocation] = HexToColor(DamageTextConfig.Instance.EnvColorHex);
+
+			damageTypeToRGBADoubles[EnumDamageType.Fire] = HexToColor(DamageTextConfig.Instance.HeatColorHex);
+			damageTypeToRGBADoubles[EnumDamageType.Heat] = HexToColor(DamageTextConfig.Instance.HeatColorHex);
+
+			damageTypeToRGBADoubles[EnumDamageType.Frost] = HexToColor(DamageTextConfig.Instance.FrostColorHex);
+			damageTypeToRGBADoubles[EnumDamageType.Electricity] = HexToColor(DamageTextConfig.Instance.ElectricityColorHex);
+			damageTypeToRGBADoubles[EnumDamageType.Hunger] = HexToColor(DamageTextConfig.Instance.HungerColorHex);
+			damageTypeToRGBADoubles[EnumDamageType.Poison] = HexToColor(DamageTextConfig.Instance.PoisonDamageHex);
+
 
 			critFont = CairoFont.WhiteSmallText().WithColor(HexToColor(DamageTextConfig.Instance.CritColorHex));
 		}
@@ -271,15 +286,20 @@ namespace DamageNumbers
 			LoadedTexture? iconTexture;
 			iconTexture = damageTypeToTexture.GetValueOrDefault(data.DamageType);
 
+			double[] rgba = damageTypeToRGBADoubles?.GetValueOrDefault(data.DamageType) ?? [0, 0, 0, 0];
+
 			if (data.IsCrit)
 			{
 				iconTexture = critIcon;
+				rgba = HexToColor(DamageTextConfig.Instance.CritColorHex);
 			}
 
 			if (iconTexture == null)
 			{
 				return;
 			}
+
+			Vec4f iconColor = new Vec4f((float)rgba[0], (float)rgba[1], (float)rgba[2], (float)a); // alpha = a
 
 			// Decide icon size relative to text height
 			int iconSize = (int)(data.Tex.Height * 0.5f); // half the text height, tweak if needed
@@ -295,8 +315,9 @@ namespace DamageNumbers
 				iconSize,
 				iconSize,
 				48,
-				new Vec4f(a, a, a, a)
+				iconColor
 			);
+
 		}
 
 		static double[] HexToColor(string hex)

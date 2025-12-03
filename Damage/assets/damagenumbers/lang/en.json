@@ -46,6 +46,24 @@
   "healColorHex": "Heal hit color",
   "healColorHex-comment": "Color of heal hit numbers.",
 
+  "envColorHex": "Environmental hit color",
+  "envColorHex-comment": "Color of gravity, crushing, or suffocation damage numbers.",
+
+  "heatColorHex": "Heat / Fire hit color",
+  "heatColorHex-comment": "Color of fire and heat damage numbers.",
+
+  "frostColorHex": "Frost hit color",
+  "frostColorHex-comment": "Color of frost damage numbers.",
+
+  "electricityColorHex": "Electricity hit color",
+  "electricityColorHex-comment": "Color of lightning / electricity damage numbers.",
+
+  "hungerColorHex": "Hunger hit color",
+  "hungerColorHex-comment": "Color of hunger damage numbers.",
+
+  "poisonDamageHex": "Poison hit color",
+  "poisonDamageHex-comment": "Color of poison, acid, and injury damage numbers.",
+
   "strokeColorHex": "Stroke color",
   "strokeColorHex-comment": "Color of the outline around damage text.",
 

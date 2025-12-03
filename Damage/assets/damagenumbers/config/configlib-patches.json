@@ -131,7 +131,7 @@
       "ingui": "normalColorHex",
       "type": "color",
       "comment": "normalColorHex-comment",
-      "default": "#F28F00",
+      "default": "#F06292",
       "clientSide": true,
       "weight": 12.1
     },
@@ -141,7 +141,7 @@
       "ingui": "critColorHex",
       "type": "color",
       "comment": "critColorHex-comment",
-      "default": "#FF3333",
+      "default": "#E91E63",
       "clientSide": true,
       "weight": 12.2
     },
@@ -157,13 +157,73 @@
     },
 
     {
+      "code": "EnvColorHex",
+      "ingui": "envColorHex",
+      "type": "color",
+      "comment": "envColorHex-comment",
+      "default": "#888888",
+      "clientSide": true,
+      "weight": 12.4
+    },
+
+    {
+      "code": "HeatColorHex",
+      "ingui": "heatColorHex",
+      "type": "color",
+      "comment": "heatColorHex-comment",
+      "default": "#FF5722",
+      "clientSide": true,
+      "weight": 12.5
+    },
+
+    {
+      "code": "FrostColorHex",
+      "ingui": "frostColorHex",
+      "type": "color",
+      "comment": "frostColorHex-comment",
+      "default": "#90CAF9",
+      "clientSide": true,
+      "weight": 12.6
+    },
+
+    {
+      "code": "ElectricityColorHex",
+      "ingui": "electricityColorHex",
+      "type": "color",
+      "comment": "electricityColorHex-comment",
+      "default": "#FFF59D",
+      "clientSide": true,
+      "weight": 12.7
+    },
+
+    {
+      "code": "HungerColorHex",
+      "ingui": "hungerColorHex",
+      "type": "color",
+      "comment": "hungerColorHex-comment",
+      "default": "#795548",
+      "clientSide": true,
+      "weight": 12.8
+    },
+
+    {
+      "code": "PoisonDamageHex",
+      "ingui": "poisonDamageHex",
+      "type": "color",
+      "comment": "poisonDamageHex-comment",
+      "default": "#7E57C2",
+      "clientSide": true,
+      "weight": 12.9
+    },
+
+    {
       "code": "StrokeColorHex",
       "ingui": "strokeColorHex",
       "type": "color",
       "comment": "strokeColorHex-comment",
       "default": "#000000",
       "clientSide": true,
-      "weight": 12.4
+      "weight": 13.0
     },
 
     {
@@ -173,7 +233,7 @@
       "comment": "strokeEnabled-comment",
       "default": true,
       "clientSide": true,
-      "weight": 12.5
+      "weight": 13.1
     },
 
     {
@@ -183,7 +243,7 @@
       "comment": "iconsEnabled-comment",
       "default": true,
       "clientSide": true,
-      "weight": 12.6
+      "weight": 13.2
     }
   ]
 }
