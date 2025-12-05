@@ -16,7 +16,7 @@ namespace DamageNumbers
 		public float Damage;
 
 		[ProtoMember(3)]
-		public ColliderTypes DamageZone;
+		public int DamageZone;
 
 		[ProtoMember(4)]
 		public string Collider = "";

@@ -7,9 +7,8 @@
         "Zalea"
     ],
     "description": "Combat Overhaul damage numbers for critically acclaimed MMO Vintage Story",
-    "version": "0.5.0",
+    "version": "1.0.0",
     "dependencies": {
-        "game": "1.21.0",
-        "overhaullib": "1.13.13"
+        "game": "1.21.0"
     }
 }

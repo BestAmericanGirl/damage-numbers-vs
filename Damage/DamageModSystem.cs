@@ -10,11 +10,14 @@ namespace DamageNumbers
     {
 		public DamageTextRenderer? DamageRenderer;
 		public static DamageModSystem Instance;
-		private INetworkChannel channel;
 		public static event Action SettingsChanged;
+		public bool OverhaullibLoaded;
+
+		private INetworkChannel channel;
 
 		public override void Start(ICoreAPI api)
 		{
+			Instance = this;
 			channel = api.Network.RegisterChannel("DamageText");
 			channel.RegisterMessageType<DamagePacket>();
 
@@ -29,10 +32,11 @@ namespace DamageNumbers
 			{
 				SubscribeToConfigChange(api);
 			}
+
+			OverhaullibLoaded = api.ModLoader.IsModEnabled("overhaullib");
 		}
 		public override void StartClientSide(ICoreClientAPI api)
         {
-			Instance = this;
 			DamageRenderer = new DamageTextRenderer(api);
 			
 			api.Event.RegisterRenderer(DamageRenderer, EnumRenderStage.Ortho);
@@ -44,14 +48,20 @@ namespace DamageNumbers
 
         public override void StartServerSide(ICoreServerAPI api)
         {
-			api.Event.OnEntitySpawn += DamageTextListener.AttachCOListener;
-			api.Event.OnEntityLoaded += DamageTextListener.AttachCOListener;
+			api.Event.OnEntitySpawn += DamageTextListener.AttachDamageTextListener;
+			api.Event.OnEntityLoaded += DamageTextListener.AttachDamageTextListener;
 		}
 
 		private void OnDamagePacket(DamagePacket packet)
 		{
 			if (!DamageTextConfig.Instance.Enabled)
 			{
+				return;
+			}
+
+			if (!OverhaullibLoaded)
+			{
+				DamageRenderer?.SpawnDamageTextVanilla(packet);
 				return;
 			}
 

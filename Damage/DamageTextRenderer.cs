@@ -37,12 +37,26 @@ namespace DamageNumbers
 
 		public void SpawnDamageText(DamagePacket packet)
 		{
-			Vec3d spawnPos = packet.HitPos;
-			float damage = packet.Damage;
-			ColliderTypes damageZone = packet.DamageZone;
-			EnumDamageType damageType = packet.DamageType;
+			ColliderTypes damageZone = (ColliderTypes)packet.DamageZone;
 
 			bool isCrit = damageZone == ColliderTypes.Critical || damageZone ==  ColliderTypes.Head;
+
+			InternalSpawnDamageText(packet, isCrit);
+		}
+
+		public void SpawnDamageTextVanilla(DamagePacket packet)
+		{
+			// Vanilla doesn't have crits, but custom crit logic could go here
+			// eg > some percent of max health && above a flat threshhold so you're not critting every bunny
+			InternalSpawnDamageText(packet, false);
+		}
+
+		private void InternalSpawnDamageText(DamagePacket packet, bool isCrit)
+		{
+			Vec3d spawnPos = packet.HitPos;
+			float damage = packet.Damage;
+			EnumDamageType damageType = packet.DamageType;
+
 			CairoFont font = getFont(isCrit, damageType);
 			string text = ((float)Math.Round(damage, 2)).ToString() + (isCrit ? "!" : "");
 			LoadedTexture textTexture = capi.Gui.TextTexture.GenTextTexture(text, font);
